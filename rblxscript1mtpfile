@@ -1,0 +1,58 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+-- Insert the Target Player's exact username here
+local TARGET_USERNAME = "guest_gemini1"
+-- Ensure this model is in your Workspace
+local MODEL_NAME = "Mahoraga" 
+local TELEPORT_DISTANCE = 16 -- Distance in studs
+
+local function teleportMahoraga()
+	-- 1. Find the target player and their character
+	local targetPlayer = nil
+	for _, player in ipairs(Players:GetPlayers()) do
+		if string.lower(player.Name) == string.lower(TARGET_USERNAME) then
+			targetPlayer = player
+			break
+		end
+	end
+
+	if not targetPlayer then
+		warn("Target player '" .. TARGET_USERNAME .. "' is not in the server.")
+		return
+	end
+
+	local targetCharacter = targetPlayer.Character
+	if not targetCharacter then
+		warn("Target player's character hasn't loaded yet.")
+		return
+	end
+
+	local rootPart = targetCharacter:FindFirstChild("HumanoidRootPart")
+	if not rootPart then
+		warn("Target player has no HumanoidRootPart.")
+		return
+	end
+
+	-- 2. Find the Mahoraga model
+	local mahoragaModel = Workspace:FindFirstChild(MODEL_NAME)
+	if not mahoragaModel then
+		warn("Error-Mahoraga_Model-could-not-be-found-in-the-Workspace")
+		return
+	end
+
+	-- 3. Calculate position 10 studs in front of the player
+	-- The LookVector points in the direction the character is facing
+	local forwardVector = rootPart.CFrame.LookVector
+	local offset = forwardVector * TELEPORT_DISTANCE
+	local targetPosition = rootPart.Position + offset + Vector3.new(0, 6, 0)
+	local targetRotation = rootPart.CFrame - rootPart.Position
+	local newCFrame = CFrame.new(targetPosition) * targetRotation
+
+	-- 4. Teleport the Mahoraga model
+	mahoragaModel:PivotTo(newCFrame)
+	print("Mahoraga has been teleported in front of Target_Player")
+end
+
+task.wait(0.5)
+teleportMahoraga()
